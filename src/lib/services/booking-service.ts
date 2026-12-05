@@ -6,6 +6,9 @@ import { authorizeBookingPriceFn } from "../pricing/pricing-server";
 import { PricingRuleStore } from "../pricing/rule-store";
 import type { FareQuote } from "../pricing/types";
 import { SafetyService } from "../safety";
+import { AuditService } from "./audit-service";
+import { LegalGateService, type ProductId } from "./legal-gate-service";
+import { PaymentService } from "./payment-service";
 
 const key = (userId: string) => storageKey("data", userId, "bookings");
 
@@ -27,6 +30,7 @@ export type BookingInput = {
   price: number;
   quantity: number;
   paidFromWallet: boolean;
+  paymentProvider?: "payfast" | "ozow";
   parcelDetails?: string;
   /** Signed dynamic-pricing quote. When present the backend re-authorises it. */
   fareQuote?: FareQuote;
@@ -108,9 +112,11 @@ export const BookingService = {
 
   async create(userId: string, input: BookingInput): Promise<Booking> {
     await latency(600);
+    const product: ProductId = input.type === "ride" ? "rides" : input.type === "parcel" ? "parcels" : input.type === "freight" ? "freight" : input.type === "flight" ? "flights" : "rides";
+    LegalGateService.assertEnabled(product);
     const ref = makeRef();
     const resolved = await resolveAuthoritativePrice(input);
-    const hold = await WalletService.hold(userId, resolved.price, ref, input.paidFromWallet);
+    const hold = await WalletService.hold(userId, resolved.price, ref, input.paidFromWallet, input.paymentProvider);
     const booking: Booking = {
       id: uid(),
       ref,
@@ -127,6 +133,8 @@ export const BookingService = {
       quantity: input.quantity,
       status: hold.status === "pending" ? "requested" : "confirmed",
       payment: "held",
+      paymentCheckoutUrl: hold.checkoutUrl,
+      paymentProvider: hold.provider === "wallet" ? undefined : hold.provider,
       paidFromWallet: input.paidFromWallet,
       pickupLocation: input.pickupLocation,
       dropoffLocation: input.dropoffLocation,
@@ -134,11 +142,30 @@ export const BookingService = {
       parcelDetails: input.parcelDetails,
       createdAt: Date.now(),
     };
+    const receiptLines = resolved.fareBreakdown
+      ? [
+          { label: "Base fare", amount: resolved.fareBreakdown.baseFare + resolved.fareBreakdown.distanceFare + resolved.fareBreakdown.timeFare },
+          { label: "NEXT TOWN fee", amount: resolved.fareBreakdown.serviceFee },
+        ]
+      : [{ label: `${booking.type} booking`, amount: booking.price }];
+    PaymentService.issueReceipt(
+      userId,
+      booking.ref,
+      receiptLines,
+      input.paidFromWallet ? "wallet" : (input.paymentProvider ?? "payfast"),
+    );
     writeBookings(userId, [booking, ...readBookings(userId)]);
     SafetyService.recordRideEvent(userId, booking.id, "RIDE_REQUESTED", {
       rideType: booking.type,
     });
     await MarketService.consumeSeats(input.listingId, input.quantity);
+    AuditService.append({
+      actorId: userId,
+      action: "booking.created",
+      entityType: "booking",
+      entityId: booking.id,
+      after: booking,
+    });
     return booking;
   },
 
@@ -183,6 +210,7 @@ export const BookingService = {
       userId,
       all.map((b) => (b.id === id ? updated : b)),
     );
+    AuditService.append({ actorId: userId, action: "status.changed", entityType: "booking", entityId: id, before: booking, after: updated });
     return updated;
   },
 
@@ -203,6 +231,7 @@ export const BookingService = {
       userId,
       all.map((b) => (b.id === id ? updated : b)),
     );
+    AuditService.append({ actorId: userId, action: "delivery.confirmed", entityType: "booking", entityId: id, before: booking, after: updated });
     return updated;
   },
 
@@ -244,6 +273,7 @@ export const BookingService = {
       userId,
       all.map((b) => (b.id === id ? updated : b)),
     );
+    AuditService.append({ actorId: userId, action: "booking.cancelled", entityType: "booking", entityId: id, before: booking, after: updated });
     return updated;
   },
 

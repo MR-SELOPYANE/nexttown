@@ -6,7 +6,13 @@ import { NotificationService } from "../services/notification-service";
 import { SupportService } from "../services/support-service";
 import { WalletService } from "../services/wallet-service";
 import { FavouriteService } from "../services/favourite-service";
-import { CommuteService, type CommuteInput } from "../services/commute-service";
+import { LiftClubService, type LiftClubInput } from "../services/lift-club-service";
+import {
+  LiftClubSearchService,
+  type LiftClubSearchQuery,
+} from "../services/lift-club-search-service";
+import { MaskedMessagingService } from "../services/masked-messaging-service";
+import type { MaskedThread, MaskedMessage } from "../domain/types";
 import {
   getPricingQuoteFn,
   getPricingRulesFn,
@@ -18,6 +24,7 @@ import type { PriceTripInput, PricingRules } from "../pricing/types";
 import type { BookingReview, MarketType, NotificationKind, Role } from "../domain/types";
 import type { SafetyIncidentKind } from "../safety";
 import { SafetyService } from "../safety";
+import type { LiftClubListing, LiftClubBooking, LiftClubOffer } from "../domain/types";
 
 export const qk = {
   listings: (type: MarketType) => ["listings", type] as const,
@@ -32,7 +39,14 @@ export const qk = {
   adminTickets: () => ["tickets", "all"] as const,
   adminUsers: () => ["users", "all"] as const,
   favourites: (userId: string) => ["favourites", userId] as const,
-  commutePlans: (userId: string) => ["commute-plans", userId] as const,
+  liftClubPlans: (userId: string) => ["lift-club-plans", userId] as const,
+  liftClubSearch: (query: LiftClubSearchQuery) => ["lift-club-search", query] as const,
+  liftClubListing: (id: string) => ["lift-club-listing", id] as const,
+  liftClubBookings: (userId: string) => ["lift-club-bookings", userId] as const,
+  liftClubOffers: (userId: string) => ["lift-club-offers", userId] as const,
+  maskedThreads: () => ["masked-messaging", "threads"] as const,
+  maskedThread: (id: string) => ["masked-messaging", "thread", id] as const,
+  maskedMessages: (threadId: string) => ["masked-messaging", "messages", threadId] as const,
   pricingQuote: () => ["pricing", "quote"] as const,
   pricingRules: () => ["pricing", "rules"] as const,
 };
@@ -386,41 +400,41 @@ export function useRemoveFavourite(userId: string) {
   });
 }
 
-export function useCommutePlans(userId: string) {
+export function useLiftClubPlans(userId: string) {
   return useQuery({
-    queryKey: qk.commutePlans(userId),
-    queryFn: () => CommuteService.mine(userId),
+    queryKey: qk.liftClubPlans(userId),
+    queryFn: () => LiftClubService.mine(userId),
     enabled: Boolean(userId),
   });
 }
 
-export function useCreateCommutePlan(userId: string) {
+export function useCreateLiftClubPlan(userId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: CommuteInput) => CommuteService.create(userId, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.commutePlans(userId) }),
+    mutationFn: (input: LiftClubInput) => LiftClubService.create(userId, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.liftClubPlans(userId) }),
   });
 }
 
-export function useRemoveCommutePlan(userId: string) {
+export function useRemoveLiftClubPlan(userId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => CommuteService.remove(userId, id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.commutePlans(userId) }),
+    mutationFn: (id: string) => LiftClubService.remove(userId, id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.liftClubPlans(userId) }),
   });
 }
 
-export function useSubscribeCommute(userId: string) {
+export function useSubscribeLiftClub(userId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => CommuteService.subscribe(userId, id),
+    mutationFn: (id: string) => LiftClubService.subscribe(userId, id),
     onSuccess: (plan) => {
-      qc.invalidateQueries({ queryKey: qk.commutePlans(userId) });
+      qc.invalidateQueries({ queryKey: qk.liftClubPlans(userId) });
       qc.invalidateQueries({ queryKey: qk.wallet(userId) });
       qc.invalidateQueries({ queryKey: qk.txns(userId) });
       void NotificationService.push(userId, {
-        title: "Commute pass active",
-        body: `${plan.from} â†’ ${plan.to} Â· ${COMMUTE_MONTHLY(plan.weeklyCost)} billed to wallet.`,
+        title: "Lift Club pass active",
+        body: `${plan.from} → ${plan.to} · ${LIFT_CLUB_MONTHLY(plan.weeklyCost)} billed to wallet.`,
         kind: "payment",
       });
       qc.invalidateQueries({ queryKey: qk.notifications(userId) });
@@ -428,15 +442,145 @@ export function useSubscribeCommute(userId: string) {
   });
 }
 
-export function useUnsubscribeCommute(userId: string) {
+export function useUnsubscribeLiftClub(userId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => CommuteService.unsubscribe(userId, id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.commutePlans(userId) }),
+    mutationFn: (id: string) => LiftClubService.unsubscribe(userId, id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.liftClubPlans(userId) }),
   });
 }
 
-const COMMUTE_MONTHLY = (weekly: number) => `R ${Math.round(weekly * 4.3).toLocaleString("en-ZA")}`;
+// New Lift Club Marketplace hooks
+export function useLiftClubSearch(query: LiftClubSearchQuery, enabled = true) {
+  return useQuery({
+    queryKey: qk.liftClubSearch(query),
+    queryFn: () => LiftClubSearchService.search(query),
+    enabled: enabled && Boolean(query.origin && query.destination),
+  });
+}
+
+export function useLiftClubListing(id: string) {
+  return useQuery({
+    queryKey: qk.liftClubListing(id),
+    queryFn: () => LiftClubSearchService.getListing(id),
+    enabled: Boolean(id),
+  });
+}
+
+export function useLiftClubBookings(userId: string) {
+  return useQuery({
+    queryKey: qk.liftClubBookings(userId),
+    queryFn: () => LiftClubService.getBookings(userId),
+    enabled: Boolean(userId),
+  });
+}
+
+export function useLiftClubOffers(userId: string) {
+  return useQuery({
+    queryKey: qk.liftClubOffers(userId),
+    queryFn: () => LiftClubService.getOffers(userId),
+    enabled: Boolean(userId),
+  });
+}
+
+export function useCreateLiftClubBooking(userId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { listing: LiftClubListing; seats: number; insurance?: number }) => {
+      const travellerFee = LiftClubService.calculateTravellerFee(input.listing.basePrice);
+      const driverFee = LiftClubService.calculateDriverFee(input.listing.basePrice);
+      const insurance = input.insurance ?? 0;
+      const totalPrice =
+        input.listing.basePrice * input.seats + travellerFee * input.seats + insurance;
+      const fareBreakdown = {
+        baseFare: input.listing.basePrice * input.seats,
+        travellerFee: travellerFee * input.seats,
+        driverFee: driverFee * input.seats,
+        insurance,
+        total: totalPrice,
+      };
+      return LiftClubService.createBooking(
+        userId,
+        input.listing,
+        input.seats,
+        totalPrice,
+        fareBreakdown,
+      );
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.liftClubBookings(userId) }),
+  });
+}
+
+export function useCancelLiftClubBooking(userId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (bookingId: string) => LiftClubService.cancelBooking(userId, bookingId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.liftClubBookings(userId) }),
+  });
+}
+
+export function useConfirmLiftClubArrival(userId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (bookingId: string) => LiftClubService.confirmArrival(userId, bookingId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.liftClubBookings(userId) }),
+  });
+}
+
+export function useRateLiftClubBooking(userId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { bookingId: string; review: LiftClubBooking["review"] }) =>
+      LiftClubService.rateBooking(userId, input.bookingId, input.review),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.liftClubBookings(userId) }),
+  });
+}
+
+export function useCreateLiftClubOffer(userId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { listing: LiftClubListing; seats: number; offeredPrice: number }) =>
+      LiftClubService.createOffer(userId, input.listing, input.seats, input.offeredPrice),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.liftClubOffers(userId) }),
+  });
+}
+
+export function useRespondToLiftClubOffer() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { offerId: string; accept: boolean }) =>
+      LiftClubService.respondToOffer(input.offerId, input.accept),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.liftClubOffers("global") }),
+  });
+}
+
+export function useCreateLiftClubListing(driverId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: Omit<LiftClubListing, "id" | "driverId" | "createdAt">) =>
+      LiftClubSearchService.createListing({ ...input, driverId }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["lift-club-search"] }),
+  });
+}
+
+export function useDriverLiftClubListings(driverId: string) {
+  return useQuery({
+    queryKey: ["lift-club-driver-listings", driverId] as const,
+    queryFn: () => LiftClubSearchService.getDriverListings(driverId),
+    enabled: Boolean(driverId),
+  });
+}
+
+export function useSeedLiftClubDemoListings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => LiftClubSearchService.seedDemoListings(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["lift-club-search"] }),
+  });
+}
+
+const LIFT_CLUB_MONTHLY = (weekly: number) =>
+  `R ${Math.round(weekly * 4.3).toLocaleString("en-ZA")}`;
 
 export function useApproveDriver(userId: string) {
   const qc = useQueryClient();
@@ -539,6 +683,25 @@ export function usePricingQuotes(inputs: PriceTripInput[]) {
   });
 }
 
+export function usePlatformFeeRate() {
+  return useQuery({
+    queryKey: ["pricing", "platform-fee-rate"] as const,
+    queryFn: async () => {
+      try {
+        const res = await getPricingRulesFn();
+        if ("rules" in res && res.rules && res.rules.tiers.length > 0) {
+          return res.rules.tiers[0].serviceFeeRate;
+        }
+      } catch {
+        /* fall through to local */
+      }
+      const local = PricingRuleStore.get();
+      return local.tiers[0]?.serviceFeeRate ?? 0.12;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 export function useAdminPricingRules() {
   return useQuery({
     queryKey: qk.pricingRules(),
@@ -567,5 +730,42 @@ export function useResetPricingRules() {
   return useMutation({
     mutationFn: () => resetPricingRulesFn(),
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.pricingRules() }),
+  });
+}
+
+// ── Masked Messaging (BR-009 / PLT-005 / AC-007) ──────────────────────
+
+export function useMaskedThread(threadId: string | null) {
+  return useQuery({
+    queryKey: qk.maskedThread(threadId ?? ""),
+    queryFn: () => (threadId ? MaskedMessagingService.getThread(threadId) : null),
+    enabled: Boolean(threadId),
+  });
+}
+
+export function useMaskedMessages(threadId: string | null) {
+  return useQuery({
+    queryKey: qk.maskedMessages(threadId ?? ""),
+    queryFn: () => (threadId ? MaskedMessagingService.getMessages(threadId) : []),
+    enabled: Boolean(threadId),
+  });
+}
+
+export function useCreateMaskedThread() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { bookingId: string; participants: Record<string, string> }) =>
+      MaskedMessagingService.createThread(vars.bookingId, vars.participants),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.maskedThreads() }),
+  });
+}
+
+export function useSendMaskedMessage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { threadId: string; userId: string; body: string; isSystem?: boolean }) =>
+      MaskedMessagingService.sendMessage(vars.threadId, vars.userId, vars.body, vars.isSystem),
+    onSuccess: (_data, vars) =>
+      qc.invalidateQueries({ queryKey: qk.maskedMessages(vars.threadId) }),
   });
 }

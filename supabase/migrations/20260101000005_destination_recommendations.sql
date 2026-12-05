@@ -220,6 +220,9 @@ begin
   -- 4. Time-of-day matching destinations
   
   return query
+  select *
+  from (
+  (
   select
     -- Saved destinations
     sd.location,
@@ -233,9 +236,11 @@ begin
   where sd.user_id = p_user_id
   order by sd.usage_count desc, sd.last_used_at desc
   limit p_limit
+  )
   
   union all
   
+  (
   select
     -- Frequent destinations
     rd.dropoff_location,
@@ -260,7 +265,9 @@ begin
   group by rd.dropoff_location, rd.dropoff_label, rd.hour_of_day
   having count(*) >= 2
   order by combined_score desc
-  limit p_limit;
+  limit p_limit
+  )
+  ) recommendations;
 end;
 $$ language plpgsql;
 

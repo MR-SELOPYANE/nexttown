@@ -24,7 +24,7 @@ Next Town NT — Smart Mobility & Logistics Platform
 - Drivers with extra seats to fill
 - Truck operators seeking return loads
 - Parcel senders and transporters
-- Daily commuters
+- Lift Club
 - School transport communities
 - Airlines with vacant seats
 - Private aviation operators
@@ -131,7 +131,7 @@ Next Town NT — Smart Mobility & Logistics Platform
 1. Truck Return Loads
 1. Airline Seats
 1. School Transport
-1. Commuter Transport
+1. Lift Club
 1. Payments
 1. GPS Tracking
 1. Emergency Services
@@ -400,7 +400,7 @@ Next Town NT — Smart Mobility & Logistics Platform
    90%
 1. PROPOSED COMPANY SLOGAN
    Next Town NT
-   "Moving in one direction."
+   "Any mode. One platform."
    Alternative slogans:
    • "Your Seat. Your journey."
    • "Affordable Travel for Everyone."

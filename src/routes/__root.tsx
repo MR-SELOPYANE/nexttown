@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -75,24 +76,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Next Town — Moving in one direction." },
+      { title: "Next Town — Any mode. One platform." },
       {
         name: "description",
         content:
-          "Next Town is South Africa's unified mobility marketplace — rides, parcels, freight return-loads, empty airline seats, and school transport on one platform.",
+          "Next Town is South Africa's unified mobility marketplace — rides, parcels, freight return-loads, empty airline seats on one platform.",
       },
       { name: "author", content: "Next Town" },
       { name: "theme-color", content: "#09090b" },
       { property: "og:site_name", content: "Next Town" },
-      { property: "og:title", content: "Next Town — Moving in one direction." },
+      { property: "og:title", content: "Next Town — Any mode. One platform." },
       {
         property: "og:description",
         content:
-          "South Africa's unified mobility marketplace: rides, parcels, freight, flights, school transport.",
+          "South Africa's unified mobility marketplace: rides, parcels, freight, flights.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Next Town — Moving in one direction." },
+      { name: "twitter:title", content: "Next Town — Any mode. One platform." },
       {
         name: "twitter:description",
         content: "South Africa's unified mobility marketplace.",
@@ -124,9 +125,11 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
-        {children}
-        <Scripts />
+        <ClerkProvider>
+          <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+          {children}
+          <Scripts />
+        </ClerkProvider>
       </body>
     </html>
   );

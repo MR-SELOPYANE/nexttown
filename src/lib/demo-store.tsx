@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type MarketType = "ride" | "parcel" | "freight" | "flight" | "school";
+export type MarketType = "ride" | "parcel" | "freight" | "flight";
 
 export type Booking = {
   id: string;
@@ -38,7 +38,7 @@ export type Posting = {
 export type DemoUser = {
   name: string;
   email: string;
-  role: "traveler" | "driver" | "trucker" | "parcel" | "airline" | "school";
+  role: "traveler" | "driver" | "trucker" | "airline" | "business" | "transporter" | "admin";
 };
 
 export type Txn = {

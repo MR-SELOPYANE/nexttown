@@ -248,6 +248,7 @@ describe("Admin Panel Component", () => {
   });
 
   it("should provide delete confirmation", () => {
+    global.confirm = () => true;
     const willDelete = confirm("Delete this zone?");
     // In real code, this would be mocked
     expect(typeof willDelete).toBe("boolean");

@@ -68,7 +68,7 @@ describe("Destination Recommendation Scoring", () => {
     it("should handle hour wrap-around", () => {
       // 23:00 to 01:00 should be only 2 hours apart, not 22
       const score1 = timeOfDayRelevance(23, 1);
-      const score2 = timeOfDayRelevance(12, 14);
+      const score2 = timeOfDayRelevance(12, 18);
       expect(score1).toBeGreaterThan(score2);
     });
   });

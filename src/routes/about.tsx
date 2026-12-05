@@ -6,7 +6,6 @@ import {
   Truck,
   Plane,
   Users,
-  GraduationCap,
   Briefcase,
   Clock,
   ShieldCheck,
@@ -44,12 +43,7 @@ const WHO_WE_CONNECT = [
   { icon: Truck, title: "Truck operators", copy: "Return loads instead of empty return trips." },
   { icon: Package, title: "Parcel senders", copy: "Faster, cheaper delivery for every parcel." },
   { icon: Plane, title: "Airlines", copy: "Sell vacant seats instead of flying empty." },
-  {
-    icon: GraduationCap,
-    title: "Schools & parents",
-    copy: "Dependable transport for school communities.",
-  },
-  { icon: Clock, title: "Daily commuters", copy: "Shared, affordable commuting every day." },
+  { icon: Clock, title: "Lift Club partners", copy: "Shared, affordable travel every day." },
   { icon: Briefcase, title: "Businesses", copy: "Logistics, corporate travel and freight." },
 ];
 
@@ -79,11 +73,6 @@ const PROBLEMS = [
     icon: Package,
     title: "Parcel industry",
     points: ["Steep courier fees", "Slow delivery times"],
-  },
-  {
-    icon: GraduationCap,
-    title: "Schools",
-    points: ["Parents face challenges with transport arrangements"],
   },
   {
     icon: Compass,
@@ -131,17 +120,17 @@ function AboutPage() {
     <PageShell>
       <PageHeader
         eyebrow="About"
-        title="Moving in one direction."
+        title="Any mode. One platform."
         subtitle="Next Town reimagines the classic hitchhiking experience, turning it into a safe, secure and tech-savvy transportation ecosystem that connects people, vehicles, cargo and parcels across South Africa."
       />
 
       <section className="px-6 py-20">
         <div className="max-w-4xl mx-auto grid gap-10 md:grid-cols-2 text-muted-foreground text-[15px] leading-relaxed">
           <p>
-            Next Town is a digital mobility platform built for South Africa — from daily commuters
-            and travelers looking for budget-friendly transport, to drivers with extra seats to
-            fill, truck operators seeking return loads, parcel senders, school communities, and
-            airlines with vacant seats.
+            Next Town is a digital mobility platform built for South Africa — from everyday
+            travellers looking for budget-friendly transport, to drivers with extra seats to fill,
+            truck operators seeking return loads, parcel senders, and airlines
+            with vacant seats.
           </p>
           <p>
             With identity verification, facial recognition, vehicle validation, payment processing,

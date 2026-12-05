@@ -54,7 +54,7 @@ const TIERS = [
   },
   {
     name: "Business",
-    tag: "SMBs, retailers, schools",
+    tag: "SMBs, retailers",
     price: "Custom",
     priceSub: "Volume pricing + enterprise API",
     features: [

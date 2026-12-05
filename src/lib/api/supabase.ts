@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient, type User, type Session } from "@supabase/supabase-js";
+import { getSupabaseAccessToken } from "../supabase/auth-token";
 
 /**
  * SUPABASE CLIENT (Phase 1 - Infrastructure)
@@ -52,6 +53,7 @@ export function getSupabase(): SupabaseClient | null {
     return cachedClient;
   }
   cachedClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    accessToken: getSupabaseAccessToken,
     auth: {
       // RLS uses auth.uid(); sessions must survive reloads and be kept fresh.
       persistSession: true,

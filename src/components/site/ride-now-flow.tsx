@@ -26,6 +26,7 @@ import {
 } from "@/lib/hooks/queries";
 import { useAuth } from "@/lib/store/auth-context";
 import { zar } from "@/lib/format";
+import { PriceBreakdown } from "@/components/site/price-breakdown";
 import { useMyLocation } from "@/hooks/use-my-location";
 import { RatingPanel } from "@/components/site/rating-panel";
 import { PickupSuggestions } from "@/components/site/pickup-suggestions";
@@ -1067,6 +1068,15 @@ export function RideNowFlow({ className, tab }: { className?: string; tab?: Reac
                         </span>
                         <span className="text-[10px] text-muted-foreground">ZAR</span>
                       </div>
+                      <PriceBreakdown
+                        base={
+                          quote.fareQuote.breakdown.baseFare +
+                          quote.fareQuote.breakdown.distanceFare +
+                          quote.fareQuote.breakdown.timeFare
+                        }
+                        fee={quote.fareQuote.breakdown.serviceFee}
+                      />
+                      <div className="border-t border-border/70 pt-1.5 space-y-1.5">
                       <FareRow label="Base fare" value={quote.fareQuote.breakdown.baseFare} />
                       <FareRow label="Distance" value={quote.fareQuote.breakdown.distanceFare} />
                       <FareRow label="Time" value={quote.fareQuote.breakdown.timeFare} />
@@ -1096,17 +1106,6 @@ export function RideNowFlow({ className, tab }: { className?: string; tab?: Reac
                           multiplier
                         />
                       )}
-                      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                        <span>Service fee</span>
-                        <span className="tabular-nums">
-                          {zar(quote.fareQuote.breakdown.serviceFee)}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between border-t border-white/10 pt-1.5 text-sm font-semibold">
-                        <span>Total</span>
-                        <span className="tabular-nums text-brand-light">
-                          {zar(quote.fareQuote.breakdown.total)}
-                        </span>
                       </div>
                       {quote.fareQuote && (
                         <div className="text-[10px] text-muted-foreground flex items-center gap-1">

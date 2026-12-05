@@ -15,7 +15,8 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AirlineRouteImport } from './routes/airline'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as CareersRouteImport } from './routes/careers'
-import { Route as CommuteRouteImport } from './routes/commute'
+import { Route as CargoRouteImport } from './routes/cargo'
+import { Route as CargoRequestRouteImport } from './routes/cargo-request'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DriveRouteImport } from './routes/drive'
@@ -24,6 +25,7 @@ import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FreightRouteImport } from './routes/freight'
+import { Route as LiftClubRouteImport } from './routes/lift-club'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ParcelsRouteImport } from './routes/parcels'
@@ -32,13 +34,12 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RideRouteImport } from './routes/ride'
 import { Route as RidesRouteImport } from './routes/rides'
-import { Route as SchoolRouteImport } from './routes/school'
-import { Route as SchoolOpsRouteImport } from './routes/school-ops'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as TruckRouteImport } from './routes/truck'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as ApiClerkWebhookRouteImport } from './routes/api/clerk-webhook'
 import { Route as LegalCookiesRouteImport } from './routes/legal/cookies'
 import { Route as LegalPopiaRouteImport } from './routes/legal/popia'
 import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
@@ -75,9 +76,14 @@ const CareersRoute = CareersRouteImport.update({
   path: '/careers',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CommuteRoute = CommuteRouteImport.update({
-  id: '/commute',
-  path: '/commute',
+const CargoRoute = CargoRouteImport.update({
+  id: '/cargo',
+  path: '/cargo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CargoRequestRoute = CargoRequestRouteImport.update({
+  id: '/cargo-request',
+  path: '/cargo-request',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -120,6 +126,11 @@ const FreightRoute = FreightRouteImport.update({
   path: '/freight',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiftClubRoute = LiftClubRouteImport.update({
+  id: '/lift-club',
+  path: '/lift-club',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -160,16 +171,6 @@ const RidesRoute = RidesRouteImport.update({
   path: '/rides',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SchoolRoute = SchoolRouteImport.update({
-  id: '/school',
-  path: '/school',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SchoolOpsRoute = SchoolOpsRouteImport.update({
-  id: '/school-ops',
-  path: '/school-ops',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -193,6 +194,11 @@ const VerifyRoute = VerifyRouteImport.update({
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiClerkWebhookRoute = ApiClerkWebhookRouteImport.update({
+  id: '/api/clerk-webhook',
+  path: '/api/clerk-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalCookiesRoute = LegalCookiesRouteImport.update({
@@ -228,7 +234,8 @@ export interface FileRoutesByFullPath {
   '/airline': typeof AirlineRoute
   '/business': typeof BusinessRoute
   '/careers': typeof CareersRoute
-  '/commute': typeof CommuteRoute
+  '/cargo': typeof CargoRoute
+  '/cargo-request': typeof CargoRequestRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/drive': typeof DriveRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByFullPath {
   '/flights': typeof FlightsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freight': typeof FreightRoute
+  '/lift-club': typeof LiftClubRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/parcels': typeof ParcelsRoute
@@ -245,13 +253,12 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/ride': typeof RideRoute
   '/rides': typeof RidesRoute
-  '/school': typeof SchoolRoute
-  '/school-ops': typeof SchoolOpsRoute
   '/support': typeof SupportRoute
   '/track': typeof TrackRoute
   '/truck': typeof TruckRoute
   '/verify': typeof VerifyRoute
   '/wallet': typeof WalletRoute
+  '/api/clerk-webhook': typeof ApiClerkWebhookRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/popia': typeof LegalPopiaRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -265,7 +272,8 @@ export interface FileRoutesByTo {
   '/airline': typeof AirlineRoute
   '/business': typeof BusinessRoute
   '/careers': typeof CareersRoute
-  '/commute': typeof CommuteRoute
+  '/cargo': typeof CargoRoute
+  '/cargo-request': typeof CargoRequestRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/drive': typeof DriveRoute
@@ -274,6 +282,7 @@ export interface FileRoutesByTo {
   '/flights': typeof FlightsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freight': typeof FreightRoute
+  '/lift-club': typeof LiftClubRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/parcels': typeof ParcelsRoute
@@ -282,13 +291,12 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/ride': typeof RideRoute
   '/rides': typeof RidesRoute
-  '/school': typeof SchoolRoute
-  '/school-ops': typeof SchoolOpsRoute
   '/support': typeof SupportRoute
   '/track': typeof TrackRoute
   '/truck': typeof TruckRoute
   '/verify': typeof VerifyRoute
   '/wallet': typeof WalletRoute
+  '/api/clerk-webhook': typeof ApiClerkWebhookRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/popia': typeof LegalPopiaRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -303,7 +311,8 @@ export interface FileRoutesById {
   '/airline': typeof AirlineRoute
   '/business': typeof BusinessRoute
   '/careers': typeof CareersRoute
-  '/commute': typeof CommuteRoute
+  '/cargo': typeof CargoRoute
+  '/cargo-request': typeof CargoRequestRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/drive': typeof DriveRoute
@@ -312,6 +321,7 @@ export interface FileRoutesById {
   '/flights': typeof FlightsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freight': typeof FreightRoute
+  '/lift-club': typeof LiftClubRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/parcels': typeof ParcelsRoute
@@ -320,13 +330,12 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/ride': typeof RideRoute
   '/rides': typeof RidesRoute
-  '/school': typeof SchoolRoute
-  '/school-ops': typeof SchoolOpsRoute
   '/support': typeof SupportRoute
   '/track': typeof TrackRoute
   '/truck': typeof TruckRoute
   '/verify': typeof VerifyRoute
   '/wallet': typeof WalletRoute
+  '/api/clerk-webhook': typeof ApiClerkWebhookRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/popia': typeof LegalPopiaRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -342,7 +351,8 @@ export interface FileRouteTypes {
     | '/airline'
     | '/business'
     | '/careers'
-    | '/commute'
+    | '/cargo'
+    | '/cargo-request'
     | '/contact'
     | '/dashboard'
     | '/drive'
@@ -351,6 +361,7 @@ export interface FileRouteTypes {
     | '/flights'
     | '/forgot-password'
     | '/freight'
+    | '/lift-club'
     | '/login'
     | '/notifications'
     | '/parcels'
@@ -359,13 +370,12 @@ export interface FileRouteTypes {
     | '/register'
     | '/ride'
     | '/rides'
-    | '/school'
-    | '/school-ops'
     | '/support'
     | '/track'
     | '/truck'
     | '/verify'
     | '/wallet'
+    | '/api/clerk-webhook'
     | '/legal/cookies'
     | '/legal/popia'
     | '/legal/privacy'
@@ -379,7 +389,8 @@ export interface FileRouteTypes {
     | '/airline'
     | '/business'
     | '/careers'
-    | '/commute'
+    | '/cargo'
+    | '/cargo-request'
     | '/contact'
     | '/dashboard'
     | '/drive'
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/flights'
     | '/forgot-password'
     | '/freight'
+    | '/lift-club'
     | '/login'
     | '/notifications'
     | '/parcels'
@@ -396,13 +408,12 @@ export interface FileRouteTypes {
     | '/register'
     | '/ride'
     | '/rides'
-    | '/school'
-    | '/school-ops'
     | '/support'
     | '/track'
     | '/truck'
     | '/verify'
     | '/wallet'
+    | '/api/clerk-webhook'
     | '/legal/cookies'
     | '/legal/popia'
     | '/legal/privacy'
@@ -416,7 +427,8 @@ export interface FileRouteTypes {
     | '/airline'
     | '/business'
     | '/careers'
-    | '/commute'
+    | '/cargo'
+    | '/cargo-request'
     | '/contact'
     | '/dashboard'
     | '/drive'
@@ -425,6 +437,7 @@ export interface FileRouteTypes {
     | '/flights'
     | '/forgot-password'
     | '/freight'
+    | '/lift-club'
     | '/login'
     | '/notifications'
     | '/parcels'
@@ -433,13 +446,12 @@ export interface FileRouteTypes {
     | '/register'
     | '/ride'
     | '/rides'
-    | '/school'
-    | '/school-ops'
     | '/support'
     | '/track'
     | '/truck'
     | '/verify'
     | '/wallet'
+    | '/api/clerk-webhook'
     | '/legal/cookies'
     | '/legal/popia'
     | '/legal/privacy'
@@ -454,7 +466,8 @@ export interface RootRouteChildren {
   AirlineRoute: typeof AirlineRoute
   BusinessRoute: typeof BusinessRoute
   CareersRoute: typeof CareersRoute
-  CommuteRoute: typeof CommuteRoute
+  CargoRoute: typeof CargoRoute
+  CargoRequestRoute: typeof CargoRequestRoute
   ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
   DriveRoute: typeof DriveRoute
@@ -463,6 +476,7 @@ export interface RootRouteChildren {
   FlightsRoute: typeof FlightsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   FreightRoute: typeof FreightRoute
+  LiftClubRoute: typeof LiftClubRoute
   LoginRoute: typeof LoginRoute
   NotificationsRoute: typeof NotificationsRoute
   ParcelsRoute: typeof ParcelsRoute
@@ -471,13 +485,12 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   RideRoute: typeof RideRoute
   RidesRoute: typeof RidesRoute
-  SchoolRoute: typeof SchoolRoute
-  SchoolOpsRoute: typeof SchoolOpsRoute
   SupportRoute: typeof SupportRoute
   TrackRoute: typeof TrackRoute
   TruckRoute: typeof TruckRoute
   VerifyRoute: typeof VerifyRoute
   WalletRoute: typeof WalletRoute
+  ApiClerkWebhookRoute: typeof ApiClerkWebhookRoute
   LegalCookiesRoute: typeof LegalCookiesRoute
   LegalPopiaRoute: typeof LegalPopiaRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
@@ -529,11 +542,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CareersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/commute': {
-      id: '/commute'
-      path: '/commute'
-      fullPath: '/commute'
-      preLoaderRoute: typeof CommuteRouteImport
+    '/cargo': {
+      id: '/cargo'
+      path: '/cargo'
+      fullPath: '/cargo'
+      preLoaderRoute: typeof CargoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cargo-request': {
+      id: '/cargo-request'
+      path: '/cargo-request'
+      fullPath: '/cargo-request'
+      preLoaderRoute: typeof CargoRequestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -592,6 +612,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreightRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lift-club': {
+      id: '/lift-club'
+      path: '/lift-club'
+      fullPath: '/lift-club'
+      preLoaderRoute: typeof LiftClubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -648,20 +675,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RidesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/school': {
-      id: '/school'
-      path: '/school'
-      fullPath: '/school'
-      preLoaderRoute: typeof SchoolRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/school-ops': {
-      id: '/school-ops'
-      path: '/school-ops'
-      fullPath: '/school-ops'
-      preLoaderRoute: typeof SchoolOpsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/support': {
       id: '/support'
       path: '/support'
@@ -695,6 +708,13 @@ declare module '@tanstack/react-router' {
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/clerk-webhook': {
+      id: '/api/clerk-webhook'
+      path: '/api/clerk-webhook'
+      fullPath: '/api/clerk-webhook'
+      preLoaderRoute: typeof ApiClerkWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal/cookies': {
@@ -742,7 +762,8 @@ const rootRouteChildren: RootRouteChildren = {
   AirlineRoute: AirlineRoute,
   BusinessRoute: BusinessRoute,
   CareersRoute: CareersRoute,
-  CommuteRoute: CommuteRoute,
+  CargoRoute: CargoRoute,
+  CargoRequestRoute: CargoRequestRoute,
   ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
   DriveRoute: DriveRoute,
@@ -751,6 +772,7 @@ const rootRouteChildren: RootRouteChildren = {
   FlightsRoute: FlightsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   FreightRoute: FreightRoute,
+  LiftClubRoute: LiftClubRoute,
   LoginRoute: LoginRoute,
   NotificationsRoute: NotificationsRoute,
   ParcelsRoute: ParcelsRoute,
@@ -759,13 +781,12 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   RideRoute: RideRoute,
   RidesRoute: RidesRoute,
-  SchoolRoute: SchoolRoute,
-  SchoolOpsRoute: SchoolOpsRoute,
   SupportRoute: SupportRoute,
   TrackRoute: TrackRoute,
   TruckRoute: TruckRoute,
   VerifyRoute: VerifyRoute,
   WalletRoute: WalletRoute,
+  ApiClerkWebhookRoute: ApiClerkWebhookRoute,
   LegalCookiesRoute: LegalCookiesRoute,
   LegalPopiaRoute: LegalPopiaRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,

@@ -61,6 +61,16 @@ export const DEFAULT_TIERS = [
     seats: 6,
     serviceFeeRate: 0.12,
   },
+  {
+    id: "lift-club",
+    label: "Lift Club",
+    baseFare: 0,
+    ratePerKm: 0,
+    ratePerMin: 0,
+    seats: 4,
+    serviceFeeRate: 0.12,
+    feeSplit: { travellerRate: 0.06, driverRate: 0.06 },
+  },
 ];
 
 /** Late-night (+ peak) local-time windows. */
@@ -149,6 +159,22 @@ export function assertPricingRules(rules: PricingRules): void {
     }
     if (!Number.isFinite(t.serviceFeeRate) || t.serviceFeeRate < 0 || t.serviceFeeRate > 1) {
       throw new Error(`pricing: tier "${t.id}" serviceFeeRate must be 0..1`);
+    }
+    if (t.feeSplit) {
+      if (
+        !Number.isFinite(t.feeSplit.travellerRate) ||
+        t.feeSplit.travellerRate < 0 ||
+        t.feeSplit.travellerRate > 1
+      ) {
+        throw new Error(`pricing: tier "${t.id}" feeSplit.travellerRate must be 0..1`);
+      }
+      if (
+        !Number.isFinite(t.feeSplit.driverRate) ||
+        t.feeSplit.driverRate < 0 ||
+        t.feeSplit.driverRate > 1
+      ) {
+        throw new Error(`pricing: tier "${t.id}" feeSplit.driverRate must be 0..1`);
+      }
     }
   }
   for (const v of VEHICLE_CLASSES) {

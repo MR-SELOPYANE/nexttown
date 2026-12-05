@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Building2,
   Car,
-  GraduationCap,
   Loader2,
   Plane,
   ShieldCheck,
@@ -53,13 +52,14 @@ const ROLE_ICONS: Record<Role, typeof User> = {
   driver: Car,
   trucker: Truck,
   airline: Plane,
-  school: GraduationCap,
   business: Building2,
+  transporter: Truck,
   admin: User,
+  school: Truck,
 };
 
 const schema = z.object({
-  role: z.enum(["traveler", "driver", "trucker", "airline", "school", "business", "admin"]),
+  role: z.enum(["traveler", "driver", "trucker", "airline", "business", "transporter", "admin"]),
   firstName: nameSchema,
   lastName: nameSchema,
   idType: z.enum(["sa-id", "passport"]),

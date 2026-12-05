@@ -28,7 +28,7 @@ export const ROLE_NAV: Record<Role, NavLink[]> = {
   traveler: [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { to: "/rides", label: "Rides", icon: Car },
-    { to: "/commute", label: "Commute", icon: Repeat },
+    { to: "/lift-club", label: "Lift Club", icon: Repeat },
     { to: "/parcels", label: "Parcels", icon: Package },
     { to: "/freight", label: "Freight", icon: Truck },
     { to: "/flights", label: "Flights", icon: Plane },
@@ -58,13 +58,6 @@ export const ROLE_NAV: Record<Role, NavLink[]> = {
     { to: "/wallet", label: "Wallet", icon: Wallet },
     { to: "/notifications", label: "Alerts", icon: Bell },
   ],
-  school: [
-    { to: "/school-ops", label: "Operations", icon: LayoutDashboard },
-    { to: "/school", label: "Routes", icon: GraduationCap },
-    { to: "/track", label: "Track", icon: MapPin },
-    { to: "/wallet", label: "Wallet", icon: Wallet },
-    { to: "/notifications", label: "Alerts", icon: Bell },
-  ],
   business: [
     { to: "/business", label: "Business", icon: LayoutDashboard },
     { to: "/freight", label: "Cargo", icon: Truck },
@@ -72,6 +65,18 @@ export const ROLE_NAV: Record<Role, NavLink[]> = {
     { to: "/track", label: "Track", icon: MapPin },
     { to: "/wallet", label: "Wallet", icon: Wallet },
     { to: "/notifications", label: "Alerts", icon: Bell },
+  ],
+  transporter: [
+    { to: "/business", label: "Transporter", icon: LayoutDashboard },
+    { to: "/cargo-request", label: "Cargo requests", icon: Package },
+    { to: "/track", label: "Track", icon: MapPin },
+    { to: "/wallet", label: "Wallet", icon: Wallet },
+    { to: "/notifications", label: "Alerts", icon: Bell },
+  ],
+  school: [
+    { to: "/school", label: "School", icon: Truck },
+    { to: "/track", label: "Track", icon: MapPin },
+    { to: "/wallet", label: "Wallet", icon: Wallet },
   ],
   admin: [
     { to: "/admin", label: "Admin", icon: ShieldCheck },
@@ -92,11 +97,10 @@ export const GUEST_NAV: NavLink[] = [
 export const MARKET_NAV: NavLink[] = [
   { to: "/ride", label: "Ride now", icon: Zap, blurb: "Tap-to-ride, upfront fare" },
   { to: "/rides", label: "Rides", icon: Car, blurb: "Metro, airport, intercity" },
-  { to: "/commute", label: "Commute", icon: Repeat, blurb: "Daily runs & shared passes" },
+  { to: "/lift-club", label: "Lift Club", icon: Repeat, blurb: "Daily runs & shared passes" },
   { to: "/parcels", label: "Parcels", icon: Package, blurb: "Same-day peer delivery" },
   { to: "/freight", label: "Freight", icon: Truck, blurb: "Truck return-loads" },
   { to: "/flights", label: "Flights", icon: Plane, blurb: "Empty seats & charter" },
-  { to: "/school", label: "School", icon: GraduationCap, blurb: "Vetted daily runs" },
 ];
 
 /** Account links shared at the tail of every role nav (kept on the right of the bar). */

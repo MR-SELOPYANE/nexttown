@@ -182,3 +182,21 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* ── Clerk UI theming (NEXT TOWN emerald control-tower palette) ──────
+   Overlays Clerk's default Clerk UI variables with the NEXT TOWN brand
+   so sign-in / sign-up / user-button match the rest of the app. */
+.clerk-root {
+  --cl-color-primary: var(--brand);
+  --cl-color-primary-foreground: var(--primary-foreground);
+  --cl-color-background: var(--background);
+  --cl-color-card: var(--card);
+  --cl-color-card-foreground: var(--card-foreground);
+  --cl-color-muted-foreground: var(--muted-foreground);
+  --cl-color-input: var(--input);
+  --cl-color-border: var(--border);
+  --cl-color-ring: var(--ring);
+  --cl-font-family-main: var(--font-sans);
+  --cl-font-family-buttons: var(--font-sans);
+  --cl-radius-medium: var(--radius);
+}

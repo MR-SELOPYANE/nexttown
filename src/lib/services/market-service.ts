@@ -2,8 +2,16 @@ import { SA_PLACES, lookupPlace, distanceKm } from "../sa-places";
 import { SEED_LISTINGS } from "../domain/seed";
 import type { Listing, MarketType } from "../domain/types";
 import { latency, loadJson, makeRef, saveJson, storageKey, uid } from "./core";
+import { LegalGateService, type ProductId } from "./legal-gate-service";
 
 const KEY = storageKey("db", "listings");
+function productFor(type: MarketType): ProductId {
+  if (type === "ride" || type === "van" || type === "school") return "rides";
+  if (type === "parcel") return "parcels";
+  if (type === "freight" || type === "truck") return "freight";
+  if (type === "flight") return "flights";
+  return type;
+}
 
 function readAll(): Listing[] {
   const custom = loadJson<Listing[]>(KEY, []);
@@ -75,6 +83,7 @@ function typeFilterMatch(filter: string, listing: Listing): boolean {
 export const MarketService = {
   async list(type: MarketType): Promise<Listing[]> {
     await latency(280);
+    if (!LegalGateService.isEnabled(productFor(type))) return [];
     return readAll().filter((l) => l.type === type && l.status === "live");
   },
 
@@ -92,6 +101,7 @@ export const MarketService = {
 
   async search(query: SearchQuery): Promise<Listing[]> {
     await latency(450);
+    if (!LegalGateService.isEnabled(productFor(query.type))) return [];
     const q = query.from ? expandAlias(query.from) : "";
     const d = query.to ? expandAlias(query.to) : "";
     return readAll()

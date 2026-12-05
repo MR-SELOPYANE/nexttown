@@ -2,6 +2,7 @@ import { DEFAULT_PRICING_RULES, resolvePricingRules } from "./config";
 import { calculateFare, verifyQuote } from "./engine";
 import type { FareQuote, PriceTripInput, PricingRules } from "./types";
 import { loadJson, saveJson, storageKey } from "../services/core";
+import { AuditService } from "../services/audit-service";
 
 /**
  * PRICING RULE STORE (client / local + offline fallback)
@@ -39,7 +40,9 @@ export const PricingRuleStore = {
   },
 
   save(rules: PricingRules): PricingRules {
+    const before = readRules();
     writeRules(rules);
+    AuditService.append({ actorId: "admin", action: "pricing.changed", entityType: "pricing-rules", entityId: String(rules.version), before, after: rules });
     return readRules();
   },
 

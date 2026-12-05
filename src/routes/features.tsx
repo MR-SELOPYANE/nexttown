@@ -5,7 +5,6 @@ import {
   Package,
   Truck,
   Plane,
-  GraduationCap,
   Clock,
   UserPlus,
   Fingerprint,
@@ -32,7 +31,7 @@ export const Route = createFileRoute("/features")({
       {
         name: "description",
         content:
-          "Next Town's complete mobility toolkit: verified rides, parcels, truck return-loads, airline seats, school transport, commuter plans, escrow payments, GPS tracking, SOS, ratings and analytics.",
+          "Next Town's complete mobility toolkit: verified rides, parcels, truck return-loads, airline seats, lift club plans, escrow payments, GPS tracking, SOS, ratings and analytics.",
       },
       { property: "og:title", content: "Features — Next Town" },
       {
@@ -68,14 +67,9 @@ const VERTICALS = [
     copy: "Empty seats from commercial, charter and private operators — discounted, last-minute and reserveable.",
   },
   {
-    icon: GraduationCap,
-    title: "School transport",
-    copy: "Vetted drivers, registered children and parent notifications with GPS tracking on every school run.",
-  },
-  {
     icon: Clock,
-    title: "Daily commuter",
-    copy: "Find commuting partners, share costs and book recurring trips to cut congestion and fuel bills.",
+    title: "Lift Club",
+    copy: "Find lift club partners, share costs and book recurring trips to cut congestion and fuel bills.",
   },
 ];
 
@@ -255,7 +249,7 @@ function FeaturesPage() {
       <PageHeader
         eyebrow="Features"
         title="Every mode. One platform."
-        subtitle="Rides, parcels, truck loads, airline seats, school transport and commuting — sharing one identity, wallet, safety layer and control tower."
+        subtitle="Rides, parcels, truck loads, airline seats and Lift Club travel — sharing one identity, wallet, safety layer and control tower."
       />
 
       <FeatureSection

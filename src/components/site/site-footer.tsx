@@ -39,7 +39,7 @@ export function SiteFooter() {
           </Link>
           <p className="text-muted-foreground text-sm max-w-[38ch] leading-relaxed">
             South Africa&apos;s unified mobility marketplace — rides, parcels, freight return-loads,
-            empty airline seats and school transport. Moving in one direction.
+            empty airline seats and school transport. Any mode. One platform.
           </p>
           <div className="flex gap-3 mt-5">
             <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest border border-white/10 rounded-full px-3 py-1">

@@ -4,8 +4,18 @@ export function storageKey(...parts: string[]): string {
   return [PREFIX, ...parts].join(":");
 }
 
+const memoryStore = new Map<string, string>();
+
 export function loadJson<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
+  if (typeof window === "undefined") {
+    const raw = memoryStore.get(key);
+    if (!raw) return fallback;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return fallback;
+    }
+  }
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return fallback;
@@ -16,7 +26,10 @@ export function loadJson<T>(key: string, fallback: T): T {
 }
 
 export function saveJson<T>(key: string, value: T): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined") {
+    memoryStore.set(key, JSON.stringify(value));
+    return;
+  }
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -25,7 +38,10 @@ export function saveJson<T>(key: string, value: T): void {
 }
 
 export function removeKey(key: string): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined") {
+    memoryStore.delete(key);
+    return;
+  }
   try {
     window.localStorage.removeItem(key);
   } catch {

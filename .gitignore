@@ -15,6 +15,7 @@ dist-ssr
 .tanstack/**
 .nitro
 *.local
+.env.clerk
 
 # Netlify build artifacts (generated, never commit)
 .netlify/
@@ -47,4 +48,3 @@ NEXT_TOWN_MIGRATION_MASTER_PLAN.md
 
 # Lock files - keep only npm
 bun.lock
-

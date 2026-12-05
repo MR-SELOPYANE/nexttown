@@ -9,6 +9,8 @@ import {
 } from "@/components/site/market-ui";
 import { useDemo, zar, type MarketType } from "@/lib/demo-store";
 import { Star } from "lucide-react";
+import { PriceBreakdown } from "@/components/site/price-breakdown";
+import { PricingRuleStore } from "@/lib/pricing/rule-store";
 
 export type Listing = {
   id: string;
@@ -56,6 +58,7 @@ export function MarketplaceView({
   const [selected, setSelected] = useState<Listing | null>(null);
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const [posting, setPosting] = useState(false);
+  const serviceFeeRate = PricingRuleStore.get().tiers[0]?.serviceFeeRate ?? 0;
 
   const results = useMemo(() => {
     const match = (l: Listing, term: string) =>
@@ -198,11 +201,11 @@ export function MarketplaceView({
                 <dd className="text-xs text-right">{m}</dd>
               </div>
             ))}
-            <div className="flex justify-between gap-4 border-t border-white/10 pt-2">
-              <dt className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                Total
-              </dt>
-              <dd className="text-base font-semibold tabular-nums">{zar(selected.price)}</dd>
+            <div className="border-t border-white/10 pt-3 mt-3">
+              <PriceBreakdown
+                base={Math.round((selected.price / (1 + serviceFeeRate)) * 100) / 100}
+                fee={Math.round((selected.price * serviceFeeRate) / (1 + serviceFeeRate) * 100) / 100}
+              />
             </div>
           </dl>
           <MarketButton

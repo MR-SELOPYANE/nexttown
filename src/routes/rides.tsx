@@ -18,7 +18,7 @@ export const Route = createFileRoute("/rides")({
       {
         name: "description",
         content:
-          "Ride now with instant driver matching, or find verified rides across South Africa — metro commuting, airport transfers and intercity trips with transparent pricing.",
+          "Ride now with instant driver matching, or find verified rides across South Africa — metro travel, airport transfers and intercity trips with transparent pricing.",
       },
     ],
   }),

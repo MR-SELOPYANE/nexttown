@@ -50,7 +50,11 @@ const ICONS: Record<MarketType, typeof Car> = {
   parcel: Package,
   freight: Truck,
   flight: Car,
-  school: Car,
+  van: Truck,
+  truck: Truck,
+  rail: Truck,
+  ship: Truck,
+  school: Truck,
 };
 
 function DashboardPage() {

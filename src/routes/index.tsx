@@ -5,7 +5,6 @@ import {
   Package,
   Truck,
   Plane,
-  GraduationCap,
   ArrowRight,
   ShieldCheck,
   Radio,
@@ -27,11 +26,11 @@ export const Route = createFileRoute("/")({
   component: Landing,
   head: () => ({
     meta: [
-      { title: "Next Town — Moving in one direction." },
+      { title: "Next Town — Any mode. One platform." },
       {
         name: "description",
         content:
-          "South Africa's unified mobility marketplace. Rides, parcels, freight return-loads, empty airline seats and school transport — one platform.",
+          "South Africa's unified mobility marketplace. Rides, parcels, freight return-loads, empty airline seats — one platform.",
       },
       { property: "og:url", content: "/" },
     ],
@@ -39,7 +38,7 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-type VerticalKey = "rides" | "parcels" | "trucks" | "flights" | "school";
+type VerticalKey = "rides" | "parcels" | "trucks" | "flights";
 
 interface Vertical {
   key: VerticalKey;
@@ -55,8 +54,8 @@ const VERTICALS: Vertical[] = [
   {
     key: "rides",
     label: "Rides",
-    title: "Intelligent commuting.",
-    copy: "Real-time route optimisation across metro centres. Verified drivers, transparent pricing, and corporate integration for the modern South African workforce.",
+    title: "Intelligent everyday travel.",
+    copy: "Real-time route optimisation across metro centres. Verified drivers, transparent pricing, and corporate integration for travellers and lift club partners.",
     bullets: ["In-app emergency response", "Fixed-rate airport shuttles", "Corporate ride wallets"],
     image: ridesImg,
     icon: Car,
@@ -87,15 +86,6 @@ const VERTICALS: Vertical[] = [
     bullets: ["Domestic + regional charter", "Boarding QR + check-in", "Full refund protection"],
     image: ridesImg,
     icon: Plane,
-  },
-  {
-    key: "school",
-    label: "School",
-    title: "School Buddy transport.",
-    copy: "Vetted drivers, verified schools, monthly billing. Parents get live tracking, pickup verification and emergency alerts.",
-    bullets: ["Live pickup + drop verification", "SAPS-checked drivers", "Monthly parent billing"],
-    image: parcelsImg,
-    icon: GraduationCap,
   },
 ];
 
@@ -165,15 +155,15 @@ function Hero({
           className="text-5xl md:text-7xl font-semibold tracking-tight leading-[1.05] text-balance max-w-[18ch] mb-6"
           style={{ animation: "nt-fade-up 0.7s ease-out 0.05s both" }}
         >
-          Moving in one direction.
+          Any mode. One platform.
         </h1>
 
         <p
           className="text-lg text-muted-foreground max-w-[56ch] text-pretty mb-10"
           style={{ animation: "nt-fade-up 0.7s ease-out 0.15s both" }}
         >
-          The unified mobility infrastructure for South Africa. One platform for commuters,
-          couriers, heavy-haulage, aviation and school transport.
+          The unified mobility infrastructure for South Africa. One platform for riders, couriers,
+          heavy-haulage and aviation.
         </p>
 
         <div
@@ -320,13 +310,6 @@ function BentoVerticals() {
             copy="Last-minute domestic and charter seats surfaced the moment they open up."
             icon={Plane}
           />
-          <BentoCard
-            className="md:col-span-2"
-            eyebrow="School Buddy"
-            title="Verified school transport"
-            copy="Live pickup and drop verification, SAPS-checked drivers, monthly billing for parents."
-            image={ridesImg}
-          />
         </div>
       </div>
     </section>
@@ -443,12 +426,6 @@ function Testimonials() {
       name: "Hendrik V.",
       role: "Truck operator, Durban",
     },
-    {
-      quote:
-        "Live pickup alerts mean I don't chase the school bus anymore. The SAPS-checked drivers made the decision easy.",
-      name: "Priya N.",
-      role: "Parent, Pretoria",
-    },
   ];
   return (
     <section id="testimonials" className="px-6 py-24 md:py-32 border-t border-white/5">
@@ -458,7 +435,7 @@ function Testimonials() {
             Moving real people, real cargo.
           </h2>
           <p className="text-muted-foreground text-pretty">
-            From commuters to fleet managers — hear it from the people who move every day.
+            From riders to fleet managers — hear it from the people who move every day.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

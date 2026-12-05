@@ -19,6 +19,8 @@ import { useAuth } from "@/lib/store/auth-context";
 import { zar } from "@/lib/format";
 import type { Listing, MarketType, PaymentMethod } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
+import { PriceBreakdown } from "@/components/site/price-breakdown";
+import { PricingRuleStore } from "@/lib/pricing/rule-store";
 
 export const QUANTITY_LABELS: Record<MarketType, string> = {
   ride: "Seats",
@@ -26,6 +28,10 @@ export const QUANTITY_LABELS: Record<MarketType, string> = {
   freight: "Loads",
   flight: "Seats",
   school: "Children",
+  van: "Loads",
+  truck: "Loads",
+  rail: "Loads",
+  ship: "Loads",
 };
 
 export function BookingModal({ listing, onClose }: { listing: Listing; onClose: () => void }) {
@@ -51,6 +57,9 @@ export function BookingModal({ listing, onClose }: { listing: Listing; onClose: 
 
   const identityVerified = user?.kyc.identityStatus === "verified";
   const insufficientWallet = method === "wallet" && (wallet?.balance ?? 0) < listing.price;
+  const serviceFeeRate = PricingRuleStore.get().tiers[0]?.serviceFeeRate ?? 0;
+  const marketplaceBase = Math.round((listing.price / (1 + serviceFeeRate)) * 100) / 100;
+  const marketplaceFee = Math.round((listing.price - marketplaceBase) * 100) / 100;
 
   async function confirm() {
     setError(null);
@@ -65,6 +74,7 @@ export function BookingModal({ listing, onClose }: { listing: Listing; onClose: 
         price: listing.price,
         quantity: 1,
         paidFromWallet: method === "wallet",
+        paymentProvider: method === "ozow" ? "ozow" : "payfast",
         parcelDetails:
           listing.type === "parcel" && parcelDetails.trim() ? parcelDetails.trim() : undefined,
       });
@@ -178,7 +188,7 @@ export function BookingModal({ listing, onClose }: { listing: Listing; onClose: 
               </div>
             )}
 
-            <div className="glass-card rounded-xl p-4 ring-1 ring-black/20 text-sm space-y-2 mb-5">
+            <div className="glass-card rounded-xl p-4 ring-1 ring-black/20 mb-5">
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground text-xs">Operator rating</dt>
                 <dd className="text-xs">{listing.rating.toFixed(1)} / 5</dd>
@@ -187,11 +197,8 @@ export function BookingModal({ listing, onClose }: { listing: Listing; onClose: 
                 <dt className="text-muted-foreground text-xs">Capacity</dt>
                 <dd className="text-xs">{listing.capacity}</dd>
               </div>
-              <div className="flex justify-between gap-4 border-t border-white/10 pt-2">
-                <dt className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  Total (escrow)
-                </dt>
-                <dd className="text-base font-semibold tabular-nums">{zar(listing.price)}</dd>
+              <div className="border-t border-white/10 pt-3 mt-3">
+                <PriceBreakdown base={marketplaceBase} fee={marketplaceFee} />
               </div>
             </div>
 
@@ -242,26 +249,42 @@ export function BookingModal({ listing, onClose }: { listing: Listing; onClose: 
                 </span>
               </button>
               <button
-                onClick={() => setMethod("card")}
+                onClick={() => setMethod("payfast")}
                 className={cn(
                   "w-full flex items-center gap-3 rounded-xl border p-3 text-left transition-colors",
-                  method === "card"
+                  method === "payfast"
                     ? "border-brand/50 bg-brand/10"
                     : "border-white/10 hover:bg-white/5",
                 )}
               >
                 <CreditCard className="size-5 text-brand-light" />
                 <div className="flex-1">
-                  <div className="text-sm font-medium">Card</div>
-                  <div className="text-xs text-muted-foreground">Visa / Mastercard · PCI-DSS</div>
+                  <div className="text-sm font-medium">PayFast</div>
+                  <div className="text-xs text-muted-foreground">Secure hosted checkout · no card details stored</div>
                 </div>
                 <span
                   className={cn(
                     "size-4 rounded-full border flex items-center justify-center",
-                    method === "card" ? "border-brand bg-brand" : "border-white/20",
+                    method === "payfast" ? "border-brand bg-brand" : "border-white/20",
                   )}
                 >
-                  {method === "card" && <Check className="size-3 text-white" />}
+                  {method === "payfast" && <Check className="size-3 text-white" />}
+                </span>
+              </button>
+              <button
+                onClick={() => setMethod("ozow")}
+                className={cn(
+                  "w-full flex items-center gap-3 rounded-xl border p-3 text-left transition-colors",
+                  method === "ozow" ? "border-brand/50 bg-brand/10" : "border-white/10 hover:bg-white/5",
+                )}
+              >
+                <CreditCard className="size-5 text-brand-light" />
+                <div className="flex-1">
+                  <div className="text-sm font-medium">Ozow</div>
+                  <div className="text-xs text-muted-foreground">Secure hosted checkout · instant EFT</div>
+                </div>
+                <span className={cn("size-4 rounded-full border flex items-center justify-center", method === "ozow" ? "border-brand bg-brand" : "border-white/20")}>
+                  {method === "ozow" && <Check className="size-3 text-white" />}
                 </span>
               </button>
             </div>

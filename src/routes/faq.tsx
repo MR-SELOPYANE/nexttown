@@ -46,7 +46,7 @@ const FAQS = [
   },
   {
     q: "How does the wallet work?",
-    a: "Your Next Town wallet holds funds for rides, parcels, freight, seats and school transport. Top up via PayFast, Ozow or card. Operators receive payouts to their linked bank account.",
+    a: "Your Next Town wallet holds funds for rides, parcels, freight, and seats. Top up via PayFast, Ozow or card. Operators receive payouts to their linked bank account.",
   },
   {
     q: "What happens if I have an emergency during a trip?",

@@ -66,7 +66,7 @@ export type MatchingRequest = {
   dropoffLabel: string;
   /** Zone label of the pickup, used for zone-preference matching. */
   pickupZone?: string | null;
-  /** Ride-type label, e.g. "airport", "commuter", "express", "school". */
+  /** Ride-type label, e.g. "airport", "lift-club", "express", "school". */
   rideType: string;
   vehicleClass: VehicleClass;
   requiredSeats: number;
@@ -145,6 +145,41 @@ export type MatchingResult = {
   rejected: RejectedCandidate[];
   /** The single best pick (first of `selected`), or null. */
   best: ScoredCandidate | null;
+};
+
+export type CargoCapacityCandidate = {
+  id: string;
+  transporterId: string;
+  transporterLabel: string;
+  mode: "van" | "truck" | "rail" | "flight" | "ship";
+  from: string;
+  to: string;
+  legKind: "empty_leg" | "back_load" | "scheduled";
+  availableFrom: string;
+  capacityKg: number;
+  capacityM3: number;
+  acceptedCargoTypes: string[];
+  handling: string[];
+  basePrice: number;
+  etaHours: number;
+  notes: string;
+};
+
+export type CargoMatchingRequest = {
+  collectionAddress: string;
+  deliveryAddress: string;
+  cargoType: string;
+  weightKg: number;
+  volumeM3: number;
+  handling: string;
+  loadDate: string;
+  modePreferences: CargoCapacityCandidate["mode"][];
+};
+
+export type CargoCapacityMatch = {
+  candidate: CargoCapacityCandidate;
+  score: number;
+  reasons: string[];
 };
 
 /* ─── Dispatch lifecycle ──────────────────────────────────────────────────── */

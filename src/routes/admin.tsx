@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   Ban,
@@ -11,6 +11,9 @@ import {
   UserCheck,
   Users,
   XCircle,
+  ClipboardList,
+  BarChart3,
+  Truck,
 } from "lucide-react";
 import { PageShell, PageHeader } from "@/components/site/page-shell";
 import { RequireRole } from "@/components/site/require-auth";
@@ -30,6 +33,10 @@ import { ROLE_LABELS } from "@/lib/domain/roles";
 import type { SessionUser, SupportTicket } from "@/lib/domain/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { AuditService, type AuditAction, type AuditRecord } from "@/lib/services/audit-service";
+import { ReportingService } from "@/lib/services/reporting-service";
+import { LegalGateService, type ProductApproval } from "@/lib/services/legal-gate-service";
+import { useAuth } from "@/lib/store/auth-context";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -45,7 +52,7 @@ export const Route = createFileRoute("/admin")({
   }),
 });
 
-type Tab = "users" | "verification" | "tickets" | "pricing" | "pickup-zones";
+type Tab = "users" | "verification" | "tickets" | "pricing" | "pickup-zones" | "audit" | "reports";
 
 function AdminPage() {
   return (
@@ -56,6 +63,7 @@ function AdminPage() {
 }
 
 function AdminInner() {
+  const { user } = useAuth();
   const {
     data: users = [],
     isLoading: loadingUsers,
@@ -71,6 +79,21 @@ function AdminInner() {
   const resolve = useResolveTicket();
 
   const [tab, setTab] = useState<Tab>("users");
+  const [audit, setAudit] = useState<AuditRecord[]>([]);
+  const [report, setReport] = useState<Awaited<ReturnType<typeof ReportingService.summary>> | null>(null);
+  const [approvals, setApprovals] = useState<ProductApproval[]>(LegalGateService.list());
+  const [auditAction, setAuditAction] = useState<AuditAction | "">("");
+
+  const refreshCompliance = () => {
+    setAudit(AuditService.list({ action: auditAction || undefined }));
+    setApprovals(LegalGateService.list());
+    void ReportingService.summary().then(setReport);
+  };
+
+  useEffect(() => {
+    AuditService.append({ actorId: user?.id ?? "admin", action: "admin.access", entityType: "admin-console", entityId: "admin", after: { path: "/admin" } });
+    refreshCompliance();
+  }, [user?.id, auditAction]);
 
   const verified = users.filter(
     (u) =>
@@ -111,6 +134,8 @@ function AdminInner() {
               ["tickets", `Support inbox${open ? ` · ${open}` : ""}`],
               ["pricing", "Pricing"],
               ["pickup-zones", "Pickup zones"],
+              ["audit", "Audit"],
+              ["reports", "Reports"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -187,6 +212,41 @@ function AdminInner() {
 
         {tab === "pickup-zones" && <PickupZonesAdminPanel />}
 
+        {tab === "audit" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-3">
+              <select className="rounded-lg border border-white/10 bg-background px-3 py-2 text-sm" value={auditAction} onChange={(event) => setAuditAction(event.target.value as AuditAction | "")}>
+                <option value="">All audit actions</option>
+                {["booking.created", "booking.cancelled", "offer.submitted", "payment.processed", "status.changed", "delivery.confirmed", "pricing.changed", "admin.access", "settlement.completed", "incident.recorded"].map((action) => <option key={action}>{action}</option>)}
+              </select>
+              <span className="text-xs text-muted-foreground self-center">{AuditService.verifyChain() ? "Tamper check passed" : "Audit chain integrity failure"}</span>
+            </div>
+            {audit.length === 0 ? <EmptyState title="No audit records" description="Material platform actions will appear here." /> : audit.map((record) => <div key={record.id} className="rounded-xl border border-white/10 p-4 text-sm"><div className="flex flex-wrap justify-between gap-2"><b>{record.action}</b><span className="text-muted-foreground">{new Date(record.at).toLocaleString()}</span></div><p className="mt-1 text-xs text-muted-foreground">Actor {record.actorId} · {record.entityType} · {record.entityId}</p><p className="mt-1 break-all text-[10px] text-muted-foreground">Hash {record.hash}</p></div>)}
+          </div>
+        )}
+
+        {tab === "reports" && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <StatCard icon={ClipboardList} label="Bookings" value={String(report?.bookings ?? 0)} />
+              <StatCard icon={Truck} label="Loads" value={String(report?.loads ?? 0)} />
+              <StatCard icon={CheckCircle2} label="Completion rate" value={`${Math.round((report?.completionRate ?? 0) * 100)}%`} accent />
+              <StatCard icon={BarChart3} label="Utilisation" value={`${Math.round((report?.utilisation ?? 0) * 100)}%`} />
+            </div>
+            <div className="rounded-2xl border border-white/10 p-5 text-sm space-y-2">
+              <p>Cancellation rate: <b>{Math.round((report?.cancellationRate ?? 0) * 100)}%</b></p>
+              <p>Gross volume: <b>R {(report?.gross ?? 0).toLocaleString()}</b></p>
+              <p>Fees collected: <b>R {(report?.fees ?? 0).toLocaleString()}</b></p>
+              <p>Settlements: <b>R {(report?.settlements ?? 0).toLocaleString()}</b></p>
+              <p>Incidents: <b>{report?.incidents ?? 0}</b></p>
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-semibold">Product legal gates</h3>
+              {approvals.map((approval) => <ProductGate key={approval.product} approval={approval} onSave={(next) => { LegalGateService.save(next); refreshCompliance(); }} />)}
+            </div>
+          </div>
+        )}
+
         {suspended > 0 && (
           <p className="text-xs text-muted-foreground">
             {suspended} suspended account{suspended > 1 ? "s" : ""} — reactivate from the Members
@@ -196,6 +256,10 @@ function AdminInner() {
       </section>
     </PageShell>
   );
+}
+
+function ProductGate({ approval, onSave }: { approval: ProductApproval; onSave: (approval: ProductApproval) => void }) {
+  return <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 p-4 text-sm"><span className="min-w-28 capitalize">{approval.product}</span><span className={approval.enabled ? "text-brand-light" : "text-red-300"}>{approval.enabled ? "Enabled" : "Blocked"}</span><span className="text-xs text-muted-foreground">{approval.legalApprovalRef ?? "No legal approval"}</span><Button size="sm" variant="outline" onClick={() => onSave({ ...approval, enabled: !approval.enabled })}>{approval.enabled ? "Disable" : "Enable"}</Button></div>;
 }
 
 function MemberRow({ user }: { user: SessionUser }) {

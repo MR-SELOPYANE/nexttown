@@ -1,4 +1,5 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
+import { clerkMiddleware } from "@clerk/tanstack-react-start/server";
 
 // Registers the dispatch server functions (RPC endpoints) with the start
 // handler. Client callers import "./lib/dispatch/dispatch-server" directly.
@@ -22,5 +23,5 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware],
+  requestMiddleware: [errorMiddleware, clerkMiddleware()],
 }));

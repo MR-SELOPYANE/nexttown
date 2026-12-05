@@ -41,6 +41,8 @@ export type FareTier = {
   seats: number;
   /** Platform comission / service fee as a fraction of the surged fare. */
   serviceFeeRate: number;
+  /** Fee split for Lift Club: traveller fee + driver fee (both 6% per BR-007). */
+  feeSplit?: { travellerRate: number; driverRate: number };
 };
 
 /** Time-of-day rule: a multiplier over a local-time window. */

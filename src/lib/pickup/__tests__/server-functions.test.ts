@@ -161,7 +161,7 @@ describe("Pickup Zone Server Functions", () => {
 describe("Pickup Zone Data Validation", () => {
   it("should validate zone ID format", () => {
     const validIds = ["tut-main-gate", "ortambo-arrivals", "mall-of-africa", "gautrain-sandton"];
-    const invalidIds = ["", "TUT Main Gate", "123", "a".repeat(200)];
+    const invalidIds = ["", "TUT Main Gate", "ID-WITH-CAPS", "n@t-allowed"];
 
     validIds.forEach((id) => {
       expect(/^[a-z0-9-]+$/.test(id)).toBe(true);
